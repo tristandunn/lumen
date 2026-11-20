@@ -12,9 +12,6 @@ hl.env("SDL_VIDEODRIVER", "wayland")
 -- applications to try and use the Wayland backend.
 hl.env("CLUTTER_BACKEND", "wayland")
 
--- Enables automatic scaling, based on the monitor's pixel density.
-hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
-
 -- Tell Qt applications to use the Wayland backend, and fall back to X11 if
 -- Wayland is unavailable.
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")

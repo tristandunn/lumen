@@ -11,15 +11,13 @@ existing secret key first.
 gpg --list-secret-keys
 ```
 
-If no key exists, generate one. Choose RSA, at least 4096 bits, a 5-10 year
-expiry, and a strong passphrase—stronger than any secret you intend to store.
+If no key exists, generate one. Expert mode exposes the modern curve options:
+choose ECC (sign and encrypt) with Curve 25519, a 5-10 year expiry, and a
+strong passphrase—stronger than any secret you intend to store.
 
 ```sh
-gpg --full-generate-key
+gpg --full-generate-key --expert
 ```
-
-The `rng-tools` package is installed alongside `gopass` to accelerate key
-generation by feeding the kernel entropy pool.
 
 ## Initialize the Store
 

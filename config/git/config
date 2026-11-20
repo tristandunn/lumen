@@ -23,7 +23,6 @@
   algorithm = histogram
   mnemonicPrefix = true
   renames = true
-  compactionHeuristic = true
 [fetch]
   prune = true
 [init]

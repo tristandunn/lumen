@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-#
 # Aggregate Claude Code usage across the global directory and all sandbox
 # project directories, reporting cost totals per period.
 #
@@ -8,7 +7,6 @@
 #   sandbox-usage daily
 #   sandbox-usage weekly
 #   sandbox-usage monthly
-#
 
 set -euo pipefail
 
@@ -22,7 +20,9 @@ log() {
 }
 
 cleanup() {
-  [[ -n "$work_dir" ]] && rm -rf "$work_dir"
+  if [[ -n "$work_dir" ]]; then
+    rm -rf "$work_dir"
+  fi
 }
 
 # Terminate any in-flight query jobs, clean up, and abort on interrupt.
@@ -59,7 +59,9 @@ main() {
 
   if [[ -d "$SANDBOX_DIR" ]]; then
     for project_dir in "$SANDBOX_DIR"/*/; do
-      [[ -d "$project_dir/projects" ]] && dirs+=("$project_dir")
+      if [[ -d "$project_dir/projects" ]]; then
+        dirs+=("$project_dir")
+      fi
     done
   fi
 

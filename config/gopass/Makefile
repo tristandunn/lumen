@@ -6,6 +6,6 @@ link:
 	ln -sfnv $(shell pwd)/lumen-gopass-import-apple $(HOME)/.local/bin/lumen-gopass-import-apple
 
 packages:
-	sudo pacman -S --needed --noconfirm git gnupg gopass gopass-jsonapi rng-tools
+	sudo pacman -S --needed --noconfirm git gnupg gopass gopass-jsonapi
 
 .PHONY: install link packages

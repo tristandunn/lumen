@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 
-#
 # Sandbox wrapper for Claude Code using bubblewrap.
-#
 
 set -euo pipefail
 

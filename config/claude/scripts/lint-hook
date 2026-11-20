@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 
-#
 # PostToolUse hook to auto-correct files with linters.
-#
 
 set -euo pipefail
 

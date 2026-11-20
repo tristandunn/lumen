@@ -4,10 +4,10 @@ return {
     local set      = vim.keymap.set
 
     -- Navigate to the next hunk.
-    set("n", "]c", gitsigns.next_hunk)
+    set("n", "]c", function() gitsigns.nav_hunk("next") end)
 
     -- Navigate to the previous hunk.
-    set("n", "[c", gitsigns.prev_hunk)
+    set("n", "[c", function() gitsigns.nav_hunk("prev") end)
 
     -- Stage the current buffer.
     set("n", "<Leader>sb", "<ESC>:Gitsigns stage_buffer<CR>")
