@@ -7,6 +7,7 @@ require("input")
 require("monitors")
 require("startup")
 require("voxtype")
+require("rules")
 
 hl.config({
   ecosystem = {

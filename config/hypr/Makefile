@@ -11,6 +11,7 @@ link:
 	ln -sfnv $(shell pwd)/hyprland.lua $(HOME)/.config/hypr/hyprland.lua
 	ln -sfnv $(shell pwd)/input.lua $(HOME)/.config/hypr/input.lua
 	ln -sfnv $(shell pwd)/monitors.lua $(HOME)/.config/hypr/monitors.lua
+	ln -sfnv $(shell pwd)/rules.lua $(HOME)/.config/hypr/rules.lua
 	ln -sfnv $(shell pwd)/startup.lua $(HOME)/.config/hypr/startup.lua
 	ln -sfnv $(shell pwd)/voxtype.lua $(HOME)/.config/hypr/voxtype.lua
 
