@@ -1,6 +1,9 @@
-install: packages
+install: packages configure
+
+configure:
+	gsettings set org.gnome.desktop.thumbnailers disable-all true
 
 packages:
 	sudo pacman -S --needed --noconfirm nautilus
 
-.PHONY: install packages
+.PHONY: install configure packages
