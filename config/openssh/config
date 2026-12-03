@@ -2,3 +2,4 @@ Host *
   AddKeysToAgent yes
   IdentitiesOnly yes
   IdentityFile ~/.ssh/id_ed25519
+  KexAlgorithms ^sntrup761x25519-sha512
