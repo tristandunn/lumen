@@ -25,6 +25,8 @@
   renames = true
 [fetch]
   prune = true
+[include]
+  path = ~/.config/git/local
 [init]
   defaultBranch = main
 [merge]
@@ -39,5 +41,5 @@
   autoUpdate = true
 [tag]
   sort = version:refname
-[include]
-  path = ~/.config/git/local
+[url "git@github.com:"]
+  insteadOf = https://github.com/
