@@ -80,5 +80,6 @@
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "editorMode": "vim",
-  "remoteControlAtStartup": false
+  "remoteControlAtStartup": false,
+  "feedbackDrafts": "off"
 }
