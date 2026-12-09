@@ -18,10 +18,11 @@ Write a commit message for the staged changes listed in `git diff --staged`.
 - Refer to things the way the repository does, such as "the bump-it command",
   "in Claude Code" or "in the mise configuration". Leave out file names, class
   names and status codes.
-- Run `git log -30 --format=%s` and match the tone, then read the full staged
+- Run `git log --format=%s -30` and match the tone, then read the full staged
   diff.
-- DO NOT include any changes or files that are not staged.
-- DO NOT run `git commit` or any other git-modifying command.
+- Describe only staged changes, since nothing else will be in the commit.
+- Leave `git commit` and other git-modifying commands to me, so I can check the
+  message first.
 
 Examples of the expected style:
 
