@@ -15,3 +15,6 @@
 
 [updater]
 	check = false
+
+[mounts]
+	path = ~/.local/share/gopass/stores/root
