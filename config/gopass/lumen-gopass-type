@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Types a gopass login one field at a time into the focused window. The select
+# command is run by the Walker gopass menu and types the username. The next
+# command is run by a Hyprland shortcut on key release and types the password,
+# then the OTP code. Secrets are passed to wtype on stdin so they never appear
+# in a command line.
+
+state="${XDG_CACHE_HOME:-${HOME}/.cache}/lumen/gopass"
+path_file="${state}/path"
+step_file="${state}/step"
+gopass_config="${GOPASS_CONFIG:-${XDG_CONFIG_HOME:-${HOME}/.config}/gopass/config}"
+
+warn() {
+  echo "gopass: ${1}" >&2
+}
+
+require_config() {
+  if [[ ! -r "${gopass_config}" ]]; then
+    warn "gopass config not found: ${gopass_config}"
+    exit 1
+  fi
+}
+
+# With `show.autoclip = true` gopass copies the secret and prints "Copied to
+# clipboard" instead, even with -o. Run it against a copy of the config with
+# autoclip off, leaving the real one alone.
+gopass_quiet() {
+  local copy="${state}/gopass-config"
+
+  mkdir -p -m 700 "${state}"
+  sed 's/^\([[:space:]]*autoclip\)[[:space:]]*=.*/\1 = false/' "${gopass_config}" >"${copy}"
+
+  GOPASS_CONFIG="${copy}" GOPASS_CONFIG_NO_MIGRATE=true \
+    timeout "${LUMEN_GOPASS_TIMEOUT:-30}" gopass "$@"
+}
+
+# Forget the entry, clear the clipboard, and stop gpg-agent so a pending
+# passphrase prompt goes away.
+abort() {
+  warn "${1}"
+  rm -f "${path_file}" "${step_file}"
+  wl-copy --clear || true
+  gpgconf --kill gpg-agent || true
+  exit 1
+}
+
+type_text() {
+  printf '%s' "${1}" | wtype -
+}
+
+cmd_select() {
+  local path="${1:?Usage: ${0} select <path>}"
+
+  require_config
+
+  mkdir -p -m 700 "${state}"
+  echo "${path}" >"${path_file}"
+  echo 0 >"${step_file}"
+
+  # The last path segment is sanitized, so prefer the username from the secret
+  # and only fall back to it when the secret has none. A failed decrypt must
+  # never type the sanitized segment.
+  local secret
+  secret=$(gopass_quiet show -n "${path}" 2>/dev/null) || abort "Not unlocked, giving up."
+
+  local username
+  username=$(sed -n -E 's/^(user|username|login):[[:space:]]*//Ip' <<<"${secret}" | head -n 1)
+
+  if [[ -z "${username}" ]]; then
+    username="${path##*/}"
+    warn "No username in the secret, typing the path segment."
+  fi
+
+  # Let the launcher close and focus return to the form.
+  sleep 0.3
+  type_text "${username}"
+}
+
+cmd_next() {
+  # Wait for the shortcut's modifiers to be released, or typing triggers
+  # window manager bindings.
+  sleep "${LUMEN_GOPASS_DELAY:-0.3}"
+
+  if [[ ! -r "${path_file}" ]]; then
+    warn "No entry selected."
+    exit 1
+  fi
+
+  require_config
+
+  local path step secret
+  path=$(<"${path_file}")
+  step=$(cat "${step_file}" 2>/dev/null || echo 0)
+
+  if [[ "${step}" == "0" ]]; then
+    secret=$(gopass_quiet show -o "${path}") || abort "Not unlocked, giving up."
+
+    local password="${secret%%$'\n'*}"
+
+    # A cancelled prompt can still exit 0 with nothing printed.
+    if [[ -z "${password}" ]]; then
+      abort "Not unlocked, giving up."
+    fi
+
+    type_text "${password}"
+    echo 1 >"${step_file}"
+  elif [[ "${step}" == "1" ]]; then
+    # The OTP is the last step, so relock afterwards, even if it fails.
+    trap 'gpgconf --kill gpg-agent' EXIT
+
+    secret=$(gopass_quiet otp -o "${path}") || abort "No OTP, or not unlocked."
+
+    if [[ ! "${secret}" =~ [0-9]{6,8} ]]; then
+      abort "No OTP code found."
+    fi
+
+    type_text "${BASH_REMATCH[0]}"
+    rm -f "${path_file}" "${step_file}"
+  else
+    rm -f "${path_file}" "${step_file}"
+    warn "Nothing left to type."
+    exit 1
+  fi
+}
+
+case "${1:-}" in
+  select) cmd_select "${2:-}" ;;
+  next) cmd_next ;;
+  *) echo "Usage: ${0} {select <path>|next}" >&2; exit 1 ;;
+esac

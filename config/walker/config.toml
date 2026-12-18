@@ -6,3 +6,7 @@ quick_activate = []
 
 [providers]
 default = ["desktopapplications", "calc"]
+
+[[providers.prefixes]]
+prefix = ","
+provider = "menus:gopass"

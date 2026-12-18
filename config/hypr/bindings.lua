@@ -75,6 +75,9 @@ hl.bind("SUPER + B", hl.dsp.exec_cmd("firefox"))
 hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("firefox --private-window"))
 hl.bind("SUPER + SHIFT + U", hl.dsp.exec_cmd("lumen-hypr-dispatch gopass"))
 
+-- gopass.
+hl.bind("SUPER + SHIFT + SPACE", hl.dsp.exec_cmd("lumen-gopass-type next"), { release = true })
+
 -- Special workspace (stash current window).
 hl.bind("SUPER + G", hl.dsp.workspace.toggle_special("stash"))
 hl.bind("SUPER + SHIFT + G", hl.dsp.window.move({ workspace = "special:stash", follow = false }))
