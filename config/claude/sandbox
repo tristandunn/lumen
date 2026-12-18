@@ -22,9 +22,15 @@ build_bwrap_args() {
   args+=(--ro-bind /lib64 /lib64)
   args+=(--ro-bind /bin /bin)
   args+=(--ro-bind /sbin /sbin)
+
+  # Bind Chrome and the font configuration for headless browser tests.
+  args+=(--ro-bind-try /opt/google/chrome /opt/google/chrome)
+  args+=(--ro-bind-try /etc/fonts /etc/fonts)
+
+  # Mount the process, device, and shared memory filesystems.
   args+=(--proc /proc)
   args+=(--dev /dev)
-  args+=(--dev-bind /dev/shm /dev/shm)
+  args+=(--tmpfs /dev/shm)
 
   # Create isolated tmpfs mounts.
   args+=(--tmpfs /tmp)
@@ -86,6 +92,9 @@ build_bwrap_args() {
 
   # Bind GitHub CLI credentials.
   args+=(--ro-bind-try "$HOME/.config/gh" "$HOME/.config/gh")
+
+  # Bind the Ruby advisory database, which is downloaded outside the sandbox.
+  args+=(--ro-bind-try "$HOME/.local/share/ruby-advisory-db" "$HOME/.local/share/ruby-advisory-db")
 
   # Bind the global mise configuration, which sets the active tool versions.
   args+=(--ro-bind-try "$HOME/.config/mise" "$HOME/.config/mise")
