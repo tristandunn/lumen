@@ -8,6 +8,7 @@ hl.bind("SUPER + K", hl.dsp.focus({ direction = "u" }))
 hl.bind("SUPER + L", hl.dsp.focus({ direction = "r" }))
 
 -- Management.
+hl.bind("SUPER + E", hl.dsp.layout("togglesplit"))
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + W", hl.dsp.exec_cmd("lumen-hypr-dispatch tab-close"))
