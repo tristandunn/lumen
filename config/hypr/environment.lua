@@ -32,3 +32,7 @@ hl.env("GDK_SCALE", "2")
 -- Set the cursor theme and size to match macOS.
 hl.env("XCURSOR_THEME", "macOS")
 hl.env("XCURSOR_SIZE", "24")
+
+-- Applications started by the compositor do not inherit environment.d, so give
+-- them the same ssh-agent socket the rest of the session uses.
+hl.env("SSH_AUTH_SOCK", os.getenv("XDG_RUNTIME_DIR") .. "/ssh-agent.socket")

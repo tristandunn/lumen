@@ -10,4 +10,8 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("systemctl --user start swayosd.service")
   hl.exec_cmd("waybar")
   hl.exec_cmd("systemctl --user start voxtype.service")
+
+  -- Load the key at login. The socket path is explicit because the compositor
+  -- may start before environment.d reaches it.
+  hl.exec_cmd("SSH_AUTH_SOCK=\"$XDG_RUNTIME_DIR/ssh-agent.socket\" ssh-add \"$HOME/.ssh/id_ecdsa\"")
 end)
