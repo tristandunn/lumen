@@ -13,6 +13,6 @@ link:
 	ln -sfnv $(shell pwd)/scripts/claude-usage $(HOME)/.local/bin/claude-usage
 
 packages:
-	sudo pacman -S --needed --noconfirm bubblewrap python-libseccomp
+	sudo pacman -S --needed --noconfirm bubblewrap libseccomp
 
 .PHONY: install packages link

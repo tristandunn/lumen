@@ -1,125 +1,148 @@
-#!/usr/bin/env python3
+#!/usr/bin/env ruby
 
-"""
-Generate a seccomp BPF filter for the Claude Code sandbox.
+# frozen_string_literal: true
 
-Outputs raw BPF bytecode to stdout for use with bwrap --seccomp.
-"""
+# Generate a seccomp BPF filter for the Claude Code sandbox.
+#
+# Outputs raw BPF bytecode to stdout for use with bwrap --seccomp.
+#
+# There is no Ruby binding for libseccomp, so this calls it directly via Fiddle.
 
-import sys
+require "fiddle"
+require "fiddle/import"
 
-try:
-  import seccomp
-except ImportError:
-  print("Error: python-libseccomp not installed", file=sys.stderr)
-  print("Install with: sudo pacman -S python-libseccomp", file=sys.stderr)
-  sys.exit(1)
+# Syscalls that could be used for container escape or privilege escalation.
+DANGEROUS_SYSCALLS = [
+  # Kernel modules.
+  "create_module",
+  "delete_module",
+  "finit_module",
+  "get_kernel_syms",
+  "init_module",
+  "query_module",
 
+  # System control.
+  "acct",
+  "kexec_file_load",
+  "kexec_load",
+  "reboot",
+  "swapon",
+  "swapoff",
 
-def build_filter() -> seccomp.SyscallFilter:
-  # Start with a default allow policy and block dangerous syscalls.
-  f = seccomp.SyscallFilter(seccomp.ALLOW)
+  # Namespace and container escape.
+  "open_by_handle_at",
+  "pivot_root",
+  "userfaultfd",
 
-  # Block syscalls that could be used for container escape or privilege escalation.
-  dangerous_syscalls = [
-    # Kernel modules.
-    "create_module",
-    "delete_module",
-    "finit_module",
-    "get_kernel_syms",
-    "init_module",
-    "query_module",
+  # Mount and filesystem.
+  "mount",
+  "mount_setattr",
+  "move_mount",
+  "fsmount",
+  "fsopen",
+  "fsconfig",
+  "fspick",
+  "open_tree",
+  "umount",
+  "umount2",
 
-    # System control.
-    "acct",
-    "kexec_file_load",
-    "kexec_load",
-    "reboot",
-    "swapon",
-    "swapoff",
+  # Process debugging and tracing.
+  "kcmp",
+  "lookup_dcookie",
+  "perf_event_open",
+  "process_vm_readv",
+  "process_vm_writev",
+  "ptrace",
 
-    # Namespace and container escape.
-    "open_by_handle_at",
-    "pivot_root",
-    "userfaultfd",
+  # Time manipulation.
+  "adjtimex",
+  "clock_adjtime",
+  "clock_settime",
+  "settimeofday",
+  "stime",
 
-    # Mount and filesystem.
-    "mount",
-    "mount_setattr",
-    "move_mount",
-    "fsmount",
-    "fsopen",
-    "fsconfig",
-    "fspick",
-    "open_tree",
-    "umount",
-    "umount2",
+  # Memory policy (NUMA).
+  "get_mempolicy",
+  "mbind",
+  "move_pages",
+  "set_mempolicy",
+  "set_mempolicy_home_node",
 
-    # Process debugging and tracing.
-    "kcmp",
-    "lookup_dcookie",
-    "perf_event_open",
-    "process_vm_readv",
-    "process_vm_writev",
-    "ptrace",
+  # Hardware and raw I/O.
+  "ioperm",
+  "iopl",
+  "modify_ldt",
+  "vm86",
+  "vm86old",
 
-    # Time manipulation.
-    "adjtimex",
-    "clock_adjtime",
-    "clock_settime",
-    "settimeofday",
-    "stime",
+  # Security keys and BPF.
+  "add_key",
+  "bpf",
+  "keyctl",
+  "request_key",
 
-    # Memory policy (NUMA).
-    "get_mempolicy",
-    "mbind",
-    "move_pages",
-    "set_mempolicy",
-    "set_mempolicy_home_node",
+  # Resource quotas.
+  "quotactl",
+  "quotactl_fd",
 
-    # Hardware and raw I/O.
-    "ioperm",
-    "iopl",
-    "modify_ldt",
-    "vm86",
-    "vm86old",
+  # Execution domain.
+  "personality",
 
+  # Deprecated syscalls (still dangerous).
+  "_sysctl",
+  "nfsservctl",
+  "sysfs",
+  "uselib",
+  "ustat"
+].freeze
 
-    # Security keys and BPF.
-    "add_key",
-    "bpf",
-    "keyctl",
-    "request_key",
+module Libseccomp
+  extend Fiddle::Importer
 
-    # Resource quotas.
-    "quotactl",
-    "quotactl_fd",
+  begin
+    dlload "libseccomp.so.2"
+  rescue Fiddle::DLError
+    warn "Error: libseccomp not installed"
+    warn "Install with: sudo pacman -S libseccomp"
+    exit 1
+  end
 
-    # Execution domain.
-    "personality",
+  ACT_ALLOW       = 0x7fff0000
+  ACT_ERRNO_EPERM = 0x00050001
 
-    # Deprecated syscalls (still dangerous).
-    "_sysctl",
-    "nfsservctl",
-    "sysfs",
-    "uselib",
-    "ustat",
-  ]
+  extern "void *seccomp_init(unsigned int)"
+  extern "int seccomp_syscall_resolve_name(const char *)"
+  extern "int seccomp_rule_add_array(void *, unsigned int, int, unsigned int, void *)"
+  extern "int seccomp_export_bpf(void *, int)"
+  extern "void seccomp_release(void *)"
+end
 
-  for syscall in dangerous_syscalls:
-    try:
-      f.add_rule(seccomp.ERRNO(1), syscall)
-    except seccomp.SeccompError:
-      # Syscall may not exist on this architecture.
-      pass
+context = Libseccomp.seccomp_init(Libseccomp::ACT_ALLOW)
 
-  return f
+if context.null?
+  abort "Error: unable to initialize seccomp filter."
+end
 
+DANGEROUS_SYSCALLS.each do |name|
+  number = Libseccomp.seccomp_syscall_resolve_name(name)
 
-def main() -> None:
-  f = build_filter()
-  f.export_bpf(sys.stdout.buffer)
+  next if number.negative?
 
+  result = Libseccomp.seccomp_rule_add_array(
+    context, Libseccomp::ACT_ERRNO_EPERM, number, 0, Fiddle::NULL
+  )
 
-if __name__ == "__main__":
-  main()
+  unless result.zero?
+    abort "Error: unable to block #{name} (#{result})."
+  end
+end
+
+begin
+  result = Libseccomp.seccomp_export_bpf(context, $stdout.fileno)
+
+  unless result.zero?
+    abort "Error: unable to export seccomp filter (#{result})."
+  end
+ensure
+  Libseccomp.seccomp_release(context)
+end
