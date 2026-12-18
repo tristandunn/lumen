@@ -113,6 +113,28 @@ gopass otp -c websites/example.com/totp
 
 HOTP is supported via `otpauth://hotp/...` URLs using the same command.
 
+## Sign In from Walker
+
+The Walker `,` prefix searches the store by domain, listing entry paths only—no
+secret is read to build the list. Entries must be stored as
+`<category>/<domain>/<username>`, as the import script does.
+
+Selecting an entry types its username into the focused window and remembers
+the entry. The username comes from the `user:`, `username:` or `login:` line of
+the secret, since the path segment is sanitized and would mangle an email. Each
+press of `Super+Shift+Space` then types the next field—the password first, then
+the OTP code—so logins split across several screens work too. Make sure the
+right window has focus before pressing it, as it types wherever focus is.
+
+The password and OTP are passed from gopass to `wtype` on stdin, so they never
+touch the clipboard or a command line. The OTP step stops `gpg-agent`, so the
+next login asks for the passphrase again.
+
+The shortcut waits `LUMEN_GOPASS_DELAY` seconds (default `0.3`) before typing
+so Super and Shift are released—typing while they are held triggers Hyprland
+bindings. A gopass call gives up waiting for the passphrase after
+`LUMEN_GOPASS_TIMEOUT` seconds (default `30`).
+
 ## Common Commands
 
 ```sh
