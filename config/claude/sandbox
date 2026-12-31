@@ -183,8 +183,11 @@ build_bwrap_args() {
   # Trust the global configuration, since the trust state lives on the tmpfs.
   args+=(--setenv MISE_TRUSTED_CONFIG_PATHS "$HOME/.config/mise/config.toml")
 
+  # Overlay the cache so mise can write to it, while discarding those writes to
+  # keep the host from reading anything written inside the sandbox.
   if [[ -d "$MISE_CACHE_DIR" ]]; then
-    args+=(--ro-bind "$MISE_CACHE_DIR" "$MISE_CACHE_DIR")
+    args+=(--overlay-src "$MISE_CACHE_DIR")
+    args+=(--tmp-overlay "$MISE_CACHE_DIR")
   fi
 
   if [[ -d "$MISE_DATA_DIR/installs" ]]; then
