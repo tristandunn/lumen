@@ -138,13 +138,31 @@ build_bwrap_args() {
     args+=(--ro-bind "$HOME/.lumen" "$HOME/.lumen")
   fi
 
-  # Bind additional read-only directories.
+  # Bind additional read-only directories, along with what grove needs: writable
+  # worktrees and the tmux server socket.
   if [[ "$CURRENT_DIR" == "$HOME/Sites/"* ]]; then
     args+=(--ro-bind-try "$HOME/Sites" "$HOME/Sites")
+    args+=(--bind-try "$HOME/Sites/worktrees" "$HOME/Sites/worktrees")
+
+    if [[ -n "${TMUX:-}" ]]; then
+      local tmux_socket="${TMUX%%,*}"
+
+      if [[ -S "$tmux_socket" ]]; then
+        # tmux only accepts a socket directory that is closed to other users.
+        args+=(--perms 0700 --dir "$(dirname "$tmux_socket")")
+        args+=(--ro-bind "$tmux_socket" "$tmux_socket")
+      fi
+    fi
   fi
 
-  # Bind and switch to the current working directory.
-  args+=(--bind "$CURRENT_DIR" "$CURRENT_DIR")
+  # Bind the current working directory. A worktree is already writable through
+  # the mount above, which keeps it a plain directory that grove can move and
+  # remove.
+  if [[ "$CURRENT_DIR" != "$HOME/Sites/worktrees/"* ]]; then
+    args+=(--bind "$CURRENT_DIR" "$CURRENT_DIR")
+  fi
+
+  # Switch to the current working directory.
   args+=(--chdir "$CURRENT_DIR")
 
   # Bind the git common directory if it differs from the current directory,
