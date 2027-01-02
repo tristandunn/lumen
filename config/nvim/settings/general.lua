@@ -12,6 +12,7 @@ global.loaded_ruby_provider    = 0
 
 
 option.exrc        = true      -- Enable local .nvim.lua files.
+option.modeline    = false     -- Don't let file contents change settings.
 option.mouse       = "a"       -- Enable mouse support in all modes.
 option.swapfile    = false     -- No swap files.
 option.winborder   = "rounded" -- Add rounded borders to floating windows.
